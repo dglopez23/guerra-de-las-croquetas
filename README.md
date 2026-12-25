@@ -1,7 +1,12 @@
 # La guerra de las croquetas
 
-Juego de estrategia y humor para dos jugadores, cada uno en su dispositivo. Página estática, sin instalación ni cuentas.
+Batalla de cocina en tiempo real para dos jugadores, en ordenador, tableta o móvil. Página estática, sin instalación ni cuentas.
 
-La conexión usa servidores MQTT públicos (EMQX y HiveMQ): lo que se envía (nombre del jugador y jugadas) no es privado, así que mejor usar un mote.
+- `sim.js`: reglas, cartas y rival automático
+- `models.js` y `view.js`: personajes y escenario en 3D
+- `net.js`: conexión entre jugadores
+- `main.js`: pantallas, controles, tutorial y sonido
 
-Incluye [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.10.1 (licencia MIT) en `mqtt.min.js`.
+Los jugadores se encuentran por servidores MQTT públicos (EMQX y HiveMQ) y, si pueden, pasan a una conexión directa WebRTC. Nada de eso es privado: mejor usar un mote.
+
+Incluye [three.js](https://threejs.org) 0.160.1 y [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.10.1, ambos con licencia MIT.

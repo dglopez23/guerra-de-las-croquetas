@@ -1,7 +1,7 @@
 // Dibuja el estado de la partida en 3D.
 import * as T from './three.module.min.js';
-import { make, makeProj, prop, TEAM } from './models.js';
-import { U, BR, CARDS } from './sim.js';
+import { make, makeProj, prop, TEAM } from './models.js?v=3';
+import { U, BR, CARDS } from './sim.js?v=3';
 
 const canvasTex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -92,6 +92,9 @@ export function createView(canvas, labels) {
       else if (t === 'boom') { burst(wx(a), .8, wz(b), 40, ['#ffd34a', '#ff7a1a', '#ff3b1f', '#fff'], 9, .75, .7); wave(wx(a), wz(b), 2.4, '#ff7a1a'); shake = .5; pop('¡BUM!', wx(a), wz(b)); fx('boom'); }
       else if (t === 'zapa') { burst(wx(a), .4, wz(b), 34, ['#fff', '#f1d9b0', '#ffd9ef'], 9, .7, .6); wave(wx(a), wz(b), 2.8, '#ffffff'); shake = .8; pop('¡ZAPATILLAZO!', wx(a), wz(b)); fx('zapa'); }
       else if (t === 'queso') { burst(wx(a), .3, wz(b), 22, ['#ffc83a', '#ffe58a'], 5, .6, .6); fx('queso'); }
+      else if (t === 'sal') { burst(wx(a), .6, wz(b), 40, ['#fff', '#dfe8ff'], 8, .3, .55); wave(wx(a), wz(b), 2.6, '#ffffff'); shake = .3; fx('sal'); }
+      else if (t === 'oil') { burst(wx(a), 2, wz(b), 8, ['#ffd34a', '#ffb41f'], 3, .35, .5); if (c === me) { pop('+1', wx(a), wz(b)); fx('oil'); } }
+      else if (t === 'heal') { wave(wx(a), wz(b), 3.2, '#5fe08a'); burst(wx(a), .8, wz(b), 8, ['#5fe08a', '#d6ffe2'], 3.4, .3, .6); fx('heal'); }
       else if (t === 'splash') { burst(wx(a), .4, wz(b), 12, ['#5a2d14', '#a8683a', '#fff'], 4.5, .4, .45); wave(wx(a), wz(b), 1.5, '#a8683a'); fx('splash'); }
       else if (t === 'die') { const big = a === 'torre' || a === 'nevera'; burst(wx(c), 1, wz(d), big ? 70 : 12, big ? ['#ffd34a', '#fff', '#a9632e', TEAM[b === me ? 0 : 1].m] : ['#fff', '#ffe9c4', TEAM[b === me ? 0 : 1].l], big ? 11 : 4, big ? .9 : .45, big ? 1.1 : .5); if (big) { shake = 1; pop(b === me ? '¡Has perdido una torre!' : '¡TORRE DERRIBADA!', wx(c), wz(d)); } fx(big ? 'tower' : 'die', b === me); }
     }
@@ -115,7 +118,7 @@ export function createView(canvas, labels) {
         let dr = want - u.ry; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); u.ry += dr * Math.min(1, dt * (a.k === 'nevera' ? 3 : 9)); u.g.position.set(x, 0, z);
         if (a.hp < u.hp - 8) u.flash = 1; if (Math.abs(a.hp - u.hp) > .5 || u.first === undefined) { u.first = 1; u.hp = a.hp; const q = Math.max(0, Math.min(1, a.hp / u.max)); u.fg.scale.x = u.bw * q + .001; u.bar.visible = u.lab ? true : q < .995; if (u.lab) u.lab.textContent = Math.max(0, Math.round(a.hp)); }
         u.flash = Math.max(0, u.flash - dt * 6); u.atk = Math.max(0, u.atk - dt * 3.6); u.m.emissive.setRGB(u.flash * .75, u.flash * .6, u.flash * .5);
-        const I = u.in, big = U[a.k].b ? 1 : a.k === 'jamon' ? 1.12 : 1.3, sp = U[a.k].sp, w = time * (4.5 + sp * 3.2) + u.ph, atk = Math.sin(u.atk * Math.PI); I.rotation.y = u.ry;
+        const I = u.in, big = U[a.k].b ? (U[a.k].gen ? 1 + Math.max(0, .35 - (a.gt || 0)) * .5 : 1) : a.k === 'jamon' || a.k === 'flan' ? 1.12 : 1.3, sp = U[a.k].sp, w = time * (4.5 + sp * 3.2) + u.ph, atk = Math.sin(u.atk * Math.PI); I.rotation.y = u.ry;
         const drop = Math.min(1, (time - u.born) * 2.6), pre = time < .5 || a.k === 'torre' || a.k === 'nevera'; const fall = pre ? 0 : (1 - drop) * (1 - drop) * 7;
         const br = Math.sin(time * 2.6 + u.ph) * .025, sq = !pre && drop >= 1 && time - u.born < .62 ? Math.sin((time - u.born - .385) / .235 * Math.PI) * .25 : 0;
         I.position.y = fall + (mv ? Math.abs(Math.sin(w)) * .16 * Math.min(1.6, u.h * .6) : 0); I.scale.set(big * (1 + sq - br), big * (1 - sq + br + (U[a.k].b ? -atk * .07 : 0)), big * (1 + sq - br));
@@ -124,7 +127,7 @@ export function createView(canvas, labels) {
         u.bar.quaternion.copy(cam.quaternion); if (u.lab) { const [sx, sy] = toScreen(x, u.h + .55, z); u.lab.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-135%)`; }
       }
       for (const [id, u] of units) if (!A.e.has(id)) { scene.remove(u.g); u.m.dispose(); if (u.lab) u.lab.remove(); units.delete(id); }
-      for (const [id, a] of A.p) { let o = projs.get(id); if (!o) { o = makeProj(a.k); o.sx = a.x; o.sy = a.y; scene.add(o); projs.set(id, o); } const b = B.p.get(id) || a, x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f, D = Math.hypot(a.tx - o.sx, a.ty - o.sy) || 1, q = Math.min(1, Math.hypot(x - o.sx, y - o.sy) / D); o.position.set(wx(x), 1.1 + Math.sin(q * Math.PI) * D * (a.k === 'gota' ? .28 : .1), wz(y)); o.rotation.x += dt * 11; o.rotation.y += dt * 5; }
+      for (const [id, a] of A.p) { let o = projs.get(id); if (!o) { o = makeProj(a.k); o.sx = a.x; o.sy = a.y; scene.add(o); projs.set(id, o); } const b = B.p.get(id) || a, x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f, D = Math.hypot(a.tx - o.sx, a.ty - o.sy) || 1, q = Math.min(1, Math.hypot(x - o.sx, y - o.sy) / D); o.position.set(wx(x), 1.1 + Math.sin(q * Math.PI) * D * (a.k === 'gota' ? .28 : a.k === 'ajo' ? .5 : .1), wz(y)); o.rotation.x += dt * 11; o.rotation.y += dt * 5; }
       for (const [id, o] of projs) if (!A.p.has(id)) { scene.remove(o); projs.delete(id); }
       const zi = new Set(); for (const z of A.z) { zi.add(z.id); let o = zones.get(z.id); if (!o) { o = new T.Group(); for (let n = 0; n < 9; n++) { const m = new T.Mesh(blobG, zoneM), an = n * .785, q = n < 8 ? .72 : 0; m.rotation.x = -Math.PI / 2; m.position.set(Math.sin(an) * q, .08 + n * .002, Math.cos(an) * q); m.scale.setScalar(n < 8 ? .3 + n % 3 * .05 : .82); m.receiveShadow = true; o.add(m); } o.position.set(wx(z.x), 0, wz(z.y)); o.b = time; scene.add(o); zones.set(z.id, o); } const s = z.r * Math.min(1, (time - o.b) * 5, z.t * 2.5) * (1 + Math.sin(time * 5) * .015); o.scale.set(s, 1, s); if (Math.random() < dt * 9) burst(wx(z.x) + (Math.random() - .5) * z.r * 1.4, .1, wz(z.y) + (Math.random() - .5) * z.r * 1.4, 1, ['#ffe58a'], 1.3, .45, .6); }
       for (const [id, o] of zones) if (!zi.has(id)) { scene.remove(o); zones.delete(id); }
@@ -143,7 +146,7 @@ export function createView(canvas, labels) {
     R.getSize(sz); const pr = R.getPixelRatio(); R.setPixelRatio(1); R.setSize(rt, rt, false); R.setClearColor(0, 0);
     for (const k of keys) {
       const g = new T.Group(), put = (x, z, ry, q = 1) => { const u = make(k, 0); u.g.position.set(x, 0, z); u.g.rotation.y = ry; u.g.scale.setScalar(q); u.arms.forEach((a, i) => a.rotation.x = i ? -.5 : .2); g.add(u.g); };
-      if (k === 'croq') { put(-.62, -.5, .1, .9); put(.68, -.5, -.2, .9); put(0, .4, .15); } else if (k === 'oliva') { put(-.5, -.35, .25, .95); put(.42, .25, -.3); } else if (k === 'zapa') { put(0, 0, -.75); g.rotation.x = .35; } else put(0, 0, k === 'tosta' ? -.3 : -.2);
+      if (k === 'croq') { put(-.62, -.5, .1, .9); put(.68, -.5, -.2, .9); put(0, .4, .15); } else if (k === 'garb') { put(-.42, -.2, .2); put(.42, -.2, -.2); put(0, .35, 0); } else if (k === 'oliva') { put(-.5, -.35, .25, .95); put(.42, .25, -.3); } else if (k === 'zapa') { put(0, 0, -.75); g.rotation.x = .35; } else put(0, 0, k === 'tosta' ? -.3 : -.2);
       s.add(g); const b = new T.Box3().setFromObject(g), m = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()), r = Math.max(z.x, z.y) * .5; c.position.set(m.x, m.y + r * .9, m.z + r / Math.tan(.227) + z.z * .12); c.lookAt(m); R.render(s, c); out[k] = canvas.toDataURL('image/png'); s.remove(g);
     }
     R.setPixelRatio(pr); R.setSize(sz.x, sz.y, false); camFit = ''; return out;

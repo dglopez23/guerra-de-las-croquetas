@@ -43,7 +43,7 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 #cards4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .card{position:relative;padding:0;height:clamp(94px,14.5vh,132px);border-radius:16px;background:linear-gradient(#ffeec2,#ffbf5e);overflow:visible;touch-action:none;transition:transform .12s,filter .2s;box-shadow:0 4px 0 var(--ink)}
 .card img{position:absolute;inset:3px 2px 19px;width:calc(100% - 4px);height:calc(100% - 22px);object-fit:contain;pointer-events:none}
-.card[data-k=zapa],.card[data-k=queso]{background:linear-gradient(#e8d4ff,#a677ee)}
+.card[data-tp=spell]{background:linear-gradient(#e8d4ff,#a677ee)}.card[data-tp=build]{background:linear-gradient(#d3f5ea,#54bfa0)}
 .cn{position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:#fff;font:400 clamp(11px,2.1vw,15px)/20px "Lilita One",sans-serif;border-radius:0 0 11px 11px;white-space:nowrap;overflow:hidden}
 .cost{position:absolute;left:-7px;top:-9px;z-index:2;width:32px;height:35px;display:grid;place-items:center;padding-top:5px;color:var(--ink);font:400 19px/1 "Lilita One",sans-serif;background:var(--gold);border:3px solid var(--ink);border-radius:50% 50% 50% 50%/62% 62% 40% 40%}
 .cool{position:absolute;left:0;right:0;bottom:0;background:#2a142099;border-radius:0 0 12px 12px;pointer-events:none}
@@ -75,11 +75,17 @@ input{width:100%;font:900 18px Nunito,sans-serif;text-align:center;padding:10px;
 .go1{background:var(--tomato);color:#fff;font-size:27px;min-height:62px}.go2{background:var(--gold)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #link{font-size:14px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
-#cards .box{width:min(860px,100%);max-height:100%;grid-template-rows:auto minmax(0,1fr) auto}
-#clist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:10px;overflow-y:auto;touch-action:pan-y;padding:12px 8px 12px 12px;text-align:left}
-.cd{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:8px}
-.cd img{width:86px;height:86px;object-fit:contain;background:#ffc76b;border-radius:12px}
-.cd h3{margin:0;font-size:21px;display:flex;justify-content:space-between;align-items:center}.cd .cost{position:static}.cd p{margin:0;font-size:15px}.cd .g{color:#9b3a12}
+#cards{background:#7a1d12b0}#cards .box{width:min(900px,100%);height:100%;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+#dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px}#avg{background:var(--gold);border:3px solid var(--ink);border-radius:12px;padding:4px 12px;font-size:16px}
+#dk{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:var(--cream);border:4px solid var(--ink);border-radius:24px;padding:18px 14px 14px;display:grid;gap:14px;align-content:start}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px 10px}#dk .card{height:auto;aspect-ratio:4/5;min-height:92px;touch-action:pan-y;animation:none}#dk .card.sel{transform:scale(1.07);outline:4px solid var(--tomato)}
+#mydeck{background:#8a3d1f;border-radius:16px;padding:16px 12px 12px;margin:-4px}
+.card.swap{animation:wg .35s infinite alternate ease-in-out!important}@keyframes wg{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+#pre{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#pre button{font-size:16px;min-height:44px;padding:4px 14px;box-shadow:0 3px 0 var(--ink)}#pre button[aria-pressed=true]{background:var(--gold)}
+#dinfo{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;min-height:98px;display:grid;align-content:center;gap:2px}#dn{font-size:20px}#dq{color:#c42a12;font-style:normal}
+#df{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding-bottom:6px}
+@media(max-aspect-ratio:11/10){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}#dk{align-content:space-evenly}#dk .card{aspect-ratio:auto;height:clamp(96px,14.5vh,170px)}}
+@media(max-width:700px){#dk{align-content:start}#dk .cn{font-size:11.5px}#cards h2{font-size:32px}#avg{font-size:14px}#df .go1{font-size:20px}}
 #end img{width:190px;height:190px;object-fit:contain;margin:auto;animation:bo 1s infinite alternate ease-in-out}@keyframes bo{to{transform:translateY(-14px) rotate(4deg)}}
 #end.win{background:#ffb41fbb}#end.lose{background:#3b1a4dcc}#end.draw{background:#2a6fb0bb}
 #es{font-size:52px;line-height:1}
@@ -103,17 +109,17 @@ input{width:100%;font:900 18px Nunito,sans-serif;text-align:center;padding:10px;
 <div id="hand2" hidden><svg viewBox="0 0 62 62"><path d="M20 34V10q0-6 5.500-6T31 10v16l14 4q7 2 6 10l-2 12q-1 7-8 7H28q-5 0-8-4L8 42q-3-4 1-7t8 0z" fill="#fff" stroke="#2a1420" stroke-width="4" stroke-linejoin="round"/></svg></div>
 <div id="toast" class="f" hidden></div><div id="pause" class="f" hidden></div>
 </div>
-<div id="home" class="screen sheet" hidden><div class="box"><h1 class="out"><small>La guerra de las</small>Croquetas</h1><div class="p"><p id="sub">Saca tu ejército de comida y derriba la nevera de tu rival.</p><form><input id="name" maxlength="14" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off"><button class="go1" id="play">Jugar con alguien</button></form><button class="go2" id="tutb">Aprender jugando (1 minuto)</button><div class="two"><button id="botb">Contra la máquina</button><button id="cardsb">Ver las cartas</button></div></div></div></div>
+<div id="home" class="screen sheet" hidden><div class="box"><h1 class="out"><small>La guerra de las</small>Croquetas</h1><div class="p"><p id="sub">Saca tu ejército de comida y derriba la nevera de tu rival.</p><form><input id="name" maxlength="14" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off"><button class="go1" id="play">Jugar con alguien</button></form><button class="go2" id="tutb">Aprender jugando (1 minuto)</button><div class="two"><button id="botb">Contra la máquina</button><button id="cardsb">Mazo y cartas</button></div></div></div></div>
 <div id="wait" class="screen" hidden><div class="box"><h2 class="out" id="wt"></h2><div class="p"><p id="ws"></p><button class="go1" id="inv" hidden>Invitar</button><p id="link"></p><button id="wback">Volver</button></div></div></div>
-<div id="cards" class="screen" hidden><div class="box"><h2 class="out">Las cartas</h2><div id="clist"></div><button id="cback">Volver</button></div></div>
-<div id="end" class="screen" hidden><div class="box"><h2 class="out" id="et"></h2><img id="eimg" alt=""><div class="p"><div class="f" id="es"></div><p id="ep"></p><button class="go1" id="again">Revancha</button><button id="eback">Salir al menú</button></div></div></div>
+<div id="cards" class="screen" hidden><div class="box"><div id="dh"><h2 class="out">Tu mazo</h2><span id="avg" class="f"></span></div><div id="dk"><div id="mydeck" class="grid"></div><div id="pre"></div><div id="dinfo"><b id="dn" class="f"></b><span id="dt"></span><em id="dq" hidden>Ahora toca la carta de tu mazo que quieres quitar.</em></div><div id="pool" class="grid"></div></div><div id="df"><button id="cback">Volver</button><button class="go1" id="dgo"></button></div></div></div>
+<div id="end" class="screen" hidden><div class="box"><h2 class="out" id="et"></h2><img id="eimg" alt=""><div class="p"><div class="f" id="es"></div><p id="ep"></p><button class="go1" id="again">Revancha</button><div class="two"><button id="edeck">Cambiar mazo</button><button id="eback">Menú</button></div></div></div></div>
 <div id="load">Calentando el aceite…</div>
 <script>
 (function () { // si algo impide arrancar, decirlo claramente
   var l = document.getElementById('load'), done = false;
   function say(t, x) { if (done || !document.getElementById('load')) return; done = true; l.textContent = ''; var d = document.createElement('div'), p = document.createElement('p'), b = document.createElement('button'); d.style.maxWidth = '560px'; d.appendChild(document.createTextNode(t)); p.style.cssText = 'font:700 17px/1.4 Nunito,system-ui,sans-serif;user-select:text;-webkit-user-select:text'; p.textContent = x; b.textContent = 'Reintentar'; b.onclick = function () { location.reload(); }; d.appendChild(p); d.appendChild(b); l.appendChild(d); }
   var gl = null; try { gl = document.createElement('canvas').getContext('webgl2'); } catch (e) {}
-  if (!gl) say('Este navegador no puede mostrar el 3D', /iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? 'Hace falta iPadOS 15 o posterior: Ajustes, General, Actualización de software.' : 'En Chrome o Edge: Configuración, Sistema, activa "Usar aceleración gráfica" y reinicia el navegador. O prueba con otro navegador.');
+  if (!gl) say('Este navegador no puede mostrar el 3D', /iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? 'Hace falta iPadOS 15 o posterior: Ajustes, General, Actualización de software.' : 'En Chrome o Edge, escribe chrome://restart (o edge://restart) en la barra de direcciones y pulsa Intro: suele bastar. Si sigue igual, activa la aceleración gráfica en Configuración, Sistema.');
   else { var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
   addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') say('No se ha podido descargar el juego', 'La red puede estar bloqueando este archivo: ' + t.src.split('/').pop()); else if (e.message) say('El juego ha fallado al arrancar', 'Detalle: ' + e.message); }, true);
   setTimeout(function () { if (!done && document.getElementById('load')) l.textContent = 'Está tardando más de lo normal…'; }, 9000);
@@ -121,5 +127,5 @@ input{width:100%;font:900 18px Nunito,sans-serif;text-align:center;padding:10px;
 })();
 </script>
 <script src="mqtt.min.js"></script>
-<script type="module" src="main.js"></script>
+<script type="module" src="main.js?v=3"></script>
 </body></html>

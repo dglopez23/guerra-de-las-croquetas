@@ -6,7 +6,7 @@ const rid = () => Math.random().toString(36).slice(2, 12);
 
 export function join(name, { onPeers, onData }) {
   return new Promise((ok, no) => {
-    const me = rid(), base = 'guerra-croquetas/v2/' + name + '/', M = {}, last = {};
+    const me = rid(), base = 'guerra-croquetas/v3/' + name + '/', M = {}, last = {};
     let mine = {}, seq = Date.now(), dead = false, timer = 0, open = false, pc = null, dc = null, offer = null, answered = null, retry = 0;
     const pub = (t, o) => { const m = JSON.stringify(o); for (const c of cs) if (c.connected) c.publish(base + t, m); };
     const announce = () => { timer = 0; if (!dead) pub('p/' + me, { s: ++seq, q: mine }); };

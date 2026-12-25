@@ -1,7 +1,7 @@
 // Pantallas, controles, tutorial, sonido y partida (local, contra la máquina o en red).
-import { CARDS, KC, DT, END, create, step, deploy, legal, bot, add, pack, unpack, crowns } from './sim.js';
-import { createView } from './view.js';
-import { join } from './net.js';
+import { CARDS, KC, DT, END, DECKS, cleanDeck, kind, create, step, deploy, legal, bot, add, pack, unpack, crowns } from './sim.js?v=3';
+import { createView } from './view.js?v=3';
+import { join } from './net.js?v=3';
 
 const $ = i => document.getElementById(i), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), now = () => performance.now() / 1000;
 const store = (s, k, v) => { try { if (v === undefined) return JSON.parse(self[s].getItem(k)); self[s].setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
@@ -15,7 +15,7 @@ function noise(d, f, v = .2) { if (!sound || !ac || ac.state !== 'running') retu
 const lastS = {}; const FX = {
   atk: k => { if (k === 'torre' || k === 'nevera') tone(520, .07, { to: 260, v: .05 }); else if (k === 'jamon') { noise(.2, 500, .22); tone(110, .2, { to: 50, v: .2 }); } else if (k === 'croq') noise(.07, 2200, .08); else tone(700, .09, { to: 300, v: .06, type: 'square' }); },
   dep: k => { tone(k === 'jamon' ? 150 : 330, .16, { to: k === 'jamon' ? 70 : 660, v: .16 }); noise(.12, 900, .12); }, cast: () => tone(1300, .8, { to: 180, v: .1, type: 'sine' }),
-  boom: () => { noise(.55, 1600, .5); tone(120, .45, { to: 34, v: .35 }); }, zapa: () => { noise(.3, 2600, .5); tone(170, .35, { to: 45, v: .35 }); }, queso: () => tone(220, .4, { to: 90, v: .14, type: 'sine' }), splash: () => noise(.18, 1500, .14),
+  boom: () => { noise(.55, 1600, .5); tone(120, .45, { to: 34, v: .35 }); }, zapa: () => { noise(.3, 2600, .5); tone(170, .35, { to: 45, v: .35 }); }, sal: () => noise(.25, 6000, .3), oil: () => { tone(880, .1, { v: .08 }); tone(1320, .14, { v: .08, at: .07 }); }, heal: () => tone(660, .3, { to: 990, v: .05, type: 'sine' }), queso: () => tone(220, .4, { to: 90, v: .14, type: 'sine' }), splash: () => noise(.18, 1500, .14),
   die: () => tone(420, .14, { to: 130, v: .07 }), tower: mine => { noise(.6, 900, .5); (mine ? [330, 262, 196] : [523, 659, 784, 1046]).forEach((f, i) => tone(f, .28, { at: i * .11, v: .2 })); }, tick: () => tone(880, .08, { v: .12 }), go: () => tone(1046, .35, { v: .2 }), no: () => tone(170, .14, { type: 'square', v: .07 }), pick: () => tone(560, .06, { to: 760, v: .08 }), full: () => tone(990, .1, { v: .05 }),
 };
 const sfx = (k, a) => { const t = now(); if (t - (lastS[k] || 0) < .045) return; lastS[k] = t; if (FX[k]) FX[k](a); };
@@ -40,7 +40,7 @@ function setPause(t) { paused = !!t; $('pause').hidden = !t; $('pause').textCont
 
 // ---- mano de cartas
 const slots = [0, 1, 2, 3].map(i => { const b = el('button', 'card'); b.append(el('span', 'cost'), Object.assign(el('img'), { alt: '', draggable: false }), el('span', 'cn'), el('i', 'cool')); b.dataset.i = i; $('cards4').append(b); return b; });
-function face(b, k) { if (b.dataset.k === k) return; b.dataset.k = k; b.querySelector('.cost').textContent = CARDS[k].c; b.querySelector('img').src = art[k] || ''; const n = b.querySelector('.cn'); if (n) n.textContent = CARDS[k].n; b.setAttribute('aria-label', CARDS[k].n + ', cuesta ' + CARDS[k].c + '. ' + CARDS[k].t); b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); }
+function face(b, k) { if (b.dataset.k === k) return; b.dataset.k = k; b.dataset.tp = kind(k); b.querySelector('.cost').textContent = CARDS[k].c; b.querySelector('img').src = art[k] || ''; const n = b.querySelector('.cn'); if (n) n.textContent = CARDS[k].n; b.setAttribute('aria-label', CARDS[k].n + ', cuesta ' + CARDS[k].c + '. ' + CARDS[k].t); b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); }
 function hud() {
   if (!S || mode === 'demo') return; const P = S.sd[me], pend = cmds.reduce((n, c) => n + CARDS[c.k].c, 0), oil = Math.max(0, P.oil - pend);
   slots.forEach((b, i) => { const k = P.hand[i]; face(b, k); const w = cmds.some(c => c.k === k); b.classList.toggle('off', oil < CARDS[k].c || w); b.classList.toggle('sel', sel === k); b.querySelector('.cool').style.height = clamp(100 - oil / CARDS[k].c * 100, 0, 100) + '%'; });
@@ -74,7 +74,7 @@ addEventListener('pointerup', e => { if (!drag || drag.id !== e.pointerId) retur
 addEventListener('pointercancel', e => { if (drag && drag.id === e.pointerId) { drag = null; view.aim(sel, null); } });
 addEventListener('keydown', e => { if (mode === 'demo' || !S || e.target.tagName === 'INPUT') return; if ('1234'.includes(e.key)) { const k = S.sd[me].hand[e.key - 1]; pick(sel === k ? null : k); } if (e.key === 'Escape') pick(null); });
 for (const t of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(t, e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
-document.addEventListener('touchmove', e => { if (!e.target.closest('.sheet,#clist')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (!e.target.closest('.sheet,#dk')) e.preventDefault(); }, { passive: false });
 
 // ---- tutorial jugable
 function tutorial() {
@@ -105,7 +105,7 @@ const invited = slug(location.hash.slice(1)); let code = invited;
 async function online() {
   audio(); store('localStorage', 'croq-name', $('name').value); code = code || newCode(); history.replaceState(null, '', '#' + code); show('wait'); $('wt').textContent = 'Conectando…'; $('ws').textContent = 'Un segundo.'; $('inv').hidden = true;
   try { const r = await join(code, { onPeers: peersCh, onData: data }); if ($('wait').hidden) { r.leave(); return; } room = r; } catch (e) { $('wt').textContent = 'No hay conexión'; $('ws').textContent = 'Puede que esta wifi bloquee el juego. Prueba con otra red o con los datos del móvil.'; return; }
-  $('wt').textContent = invited ? 'Buscando a tu rival…' : 'Manda el enlace'; $('ws').textContent = invited ? 'Si no aparece, dile que abra el juego en la misma sala.' : 'En cuanto tu rival lo abra y pulse Jugar, empezáis.'; $('link').textContent = location.href; $('inv').hidden = false; room.set({ pid: id.pid, t: id.t, name: myName(), m: null, ag: '' }); lastHeard = now(); peersCh();
+  $('wt').textContent = invited ? 'Buscando a tu rival…' : 'Manda el enlace'; $('ws').textContent = invited ? 'Si no aparece, dile que abra el juego en la misma sala.' : 'En cuanto tu rival lo abra y pulse Jugar, empezáis.'; $('link').textContent = location.href; $('inv').hidden = false; room.set({ pid: id.pid, t: id.t, name: myName(), m: null, ag: '', dk: deck }); lastHeard = now(); peersCh();
 }
 function peersCh() {
   if (!room) return; const ps = room.peers().filter(p => typeof p.pid === 'string' && p.pid !== id.pid);
@@ -120,7 +120,7 @@ function peersCh() {
   else if (!f && ps.length > 1) { $('wt').textContent = 'Sala ocupada'; $('ws').textContent = 'Ya hay dos jugando aquí. Vuelve y crea otra sala.'; }
 }
 function start(r, p, m, resume) {
-  role = r; rival = { peer: p.peer, pid: p.pid, name: String(p.name || 'Rival').slice(0, 14) }; mid = m; latest = null; const nm = r === 'host' ? [myName(), rival.name] : [rival.name, myName()], s = create(Math.random() * 1e9, nm); if (resume) s.wait = 1;
+  role = r; rival = { peer: p.peer, pid: p.pid, name: String(p.name || 'Rival').slice(0, 14) }; mid = m; latest = null; const nm = r === 'host' ? [myName(), rival.name] : [rival.name, myName()], s = create(Math.random() * 1e9, nm, r === 'host' ? [deck, cleanDeck(p.dk)] : [cleanDeck(p.dk), deck]); if (resume) s.wait = 1;
   begin(r, r === 'host' ? 0 : 1, s); lastHeard = now(); room.set({ m: { id: m, h: r === 'host' ? id.pid : rival.pid, g: r === 'host' ? rival.pid : id.pid }, ag: '' }); if (r === 'host') room.call(rival.peer);
 }
 function data(from, d) {
@@ -152,15 +152,33 @@ function finish() {
   }, 1700);
 }
 $('again').onclick = () => { if (role) { again = true; $('again').disabled = true; $('again').textContent = 'Esperando a ' + rival.name + '…'; room.set({ ag: mid }); peersCh(); } else versus(); };
-function versus() { audio(); begin('bot', 0, create(Math.random() * 1e9, [myName(), 'Chef Robot'])); }
+function versus() { audio(); begin('bot', 0, create(Math.random() * 1e9, [myName(), 'Chef Robot'], [deck])); }
 function home() { if (room) room.leave(); room = null; role = rival = null; id.t = Date.now(); store('sessionStorage', 'croq2-id', id); setPause(''); demo(); }
 
 $('name').value = store('localStorage', 'croq-name') || ''; if (invited) { $('play').textContent = 'Aceptar el reto'; $('sub').textContent = '¡Te han retado! Pon tu nombre y entra a la batalla.'; }
-$('home').querySelector('form').onsubmit = e => { e.preventDefault(); $('name').blur(); online(); };
-$('tutb').onclick = tutorial; $('botb').onclick = versus; $('cardsb').onclick = () => show('cards'); $('cback').onclick = () => show('home'); $('wback').onclick = home; $('eback').onclick = home; $('exit').onclick = home; $('skip').onclick = () => { if (tut) tut.next(); };
+$('home').querySelector('form').onsubmit = e => { e.preventDefault(); $('name').blur(); audio(); chooseDeck(online, invited ? '¡A la batalla!' : 'Jugar con este mazo'); };
+$('tutb').onclick = tutorial; $('botb').onclick = () => { audio(); chooseDeck(versus, '¡A la batalla!'); }; $('cardsb').onclick = () => chooseDeck(() => show('home'), 'Guardar'); $('edeck').onclick = () => { const bot_ = !role; chooseDeck(() => { if (bot_) versus(); else { room.set({ dk: deck }); show('end'); } }, bot_ ? '¡A la batalla!' : 'Guardar', 'end'); }; $('wback').onclick = home; $('eback').onclick = home; $('exit').onclick = home; $('skip').onclick = () => { if (tut) tut.next(); };
 $('inv').onclick = async () => { const url = location.href; if (navigator.share && navigator.maxTouchPoints > 1) { try { await navigator.share({ title: document.title, text: '¡Te reto a La guerra de las croquetas!', url }); } catch (e) {} return; } try { await navigator.clipboard.writeText(url); $('inv').textContent = '¡Enlace copiado!'; } catch (e) { $('inv').textContent = 'Copia el enlace de abajo'; } setTimeout(() => $('inv').textContent = 'Invitar', 2200); };
 const sb = () => { $('snd').classList.toggle('mute', !sound); $('snd').setAttribute('aria-pressed', sound); }; $('snd').onclick = () => { sound = !sound; store('localStorage', 'croq-sound', sound); audio(); sb(); }; sb();
-for (const k of KC) { const C = CARDS[k], d = el('article', 'cd'), i = el('img'), x = el('div'), h = el('h3', '', C.n); i.src = art[k] || ''; i.alt = ''; h.append(el('span', 'cost', String(C.c))); x.append(h, el('p', '', C.t), el('p', 'g', C.g)); d.append(i, x); $('clist').append(d); }
+// ---- montar el mazo: tocas una carta de abajo y luego la del mazo que sale
+let deck = cleanDeck(store('localStorage', 'croq-deck')), dsel = null, dgo = null, dback = 'home';
+const mini = k => { const b = el('button', 'card'); b.append(el('span', 'cost'), Object.assign(el('img'), { alt: '', draggable: false }), el('span', 'cn')); face(b, k); return b; };
+const TP = { troop: 'Personaje', build: 'Edificio', spell: 'Hechizo' };
+function drawDeck() {
+  const inD = k => deck.includes(k), order = l => l.sort((a, b) => CARDS[a].c - CARDS[b].c || KC.indexOf(a) - KC.indexOf(b));
+  const fill = (box, l) => box.replaceChildren(...l.map(k => { const b = mini(k); b.classList.remove('in'); b.classList.toggle('sel', dsel === k); b.classList.toggle('swap', !!dsel && !inD(dsel) && inD(k)); b.onclick = () => tapCard(k); return b; }));
+  fill($('mydeck'), [...deck]); fill($('pool'), order(KC.filter(k => !inD(k))));
+  const avg = deck.reduce((n, k) => n + CARDS[k].c, 0) / 8; $('avg').textContent = 'Coste medio ' + avg.toFixed(1).replace('.', ',') + (avg < 3.2 ? ', mazo rápido' : avg > 4 ? ', mazo pesado' : '');
+  const C = dsel && CARDS[dsel]; $('dn').textContent = C ? C.n + ' · ' + TP[kind(dsel)] : 'Elige tus 8 cartas'; $('dt').textContent = C ? C.t + ' ' + C.g : 'Toca una carta para ver qué hace. Para cambiarla, toca una de abajo y luego la de tu mazo que quieras quitar.'; $('dq').hidden = !C || inD(dsel);
+  document.querySelectorAll('#pre button').forEach(b => b.setAttribute('aria-pressed', [...DECKS[b.dataset.p]].sort().join() === [...deck].sort().join()));
+}
+function setDeck(d) { deck = cleanDeck(d); store('localStorage', 'croq-deck', deck); }
+function tapCard(k) {
+  audio(); if (dsel && !deck.includes(dsel) && deck.includes(k)) { setDeck(deck.map(c => c === k ? dsel : c)); sfx('dep'); dsel = null; } else { dsel = dsel === k ? null : k; sfx('pick'); } drawDeck();
+}
+for (const n in DECKS) { const b = el('button', '', n); b.dataset.p = n; b.onclick = () => { audio(); setDeck(DECKS[n]); dsel = null; sfx('pick'); drawDeck(); }; $('pre').append(b); }
+function chooseDeck(go, label, back = 'home') { dgo = go; dback = back; dsel = null; $('dgo').textContent = label; drawDeck(); show('cards'); }
+$('dgo').onclick = () => { audio(); dgo(); }; $('cback').onclick = () => show(dback);
 document.addEventListener('visibilitychange', () => { lastT = now(); });
 
 function loop() {
@@ -176,4 +194,4 @@ function loop() {
   fit(); view.frame(t, dt);
 }
 demo(); $('load').remove(); loop();
-export const game = { get S() { return S; }, get mode() { return mode; }, get role() { return role; }, get room() { return room; }, get paused() { return paused; }, get over() { return over; }, get tut() { return tut; }, play, pick, online, versus, tutorial, home, view, show, bot: () => { const c = unpack(pack(S)), b = {}; const h = c.sd[me].oil; bot(c, me, b); return c.sd[me].oil < h; } };
+export const game = { get S() { return S; }, get mode() { return mode; }, get role() { return role; }, get room() { return room; }, get paused() { return paused; }, get over() { return over; }, get tut() { return tut; }, play, pick, online, versus, tutorial, home, view, show, chooseDeck, get deck() { return deck; },  bot: () => { const c = unpack(pack(S)), b = {}; const h = c.sd[me].oil; bot(c, me, b); return c.sd[me].oil < h; } };

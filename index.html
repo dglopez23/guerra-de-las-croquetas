@@ -4,7 +4,7 @@
 <meta name="description" content="Batalla de cocina en tiempo real para dos. Saca croquetas, jamones y zapatillas al mantel y derriba la nevera de tu rival.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Croquetas"><meta name="theme-color" content="#f0a64e">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--ink:#2a1420;--cream:#fff6e3;--blue:#2f8cff;--red:#ff4438;--gold:#ffc22e;--tomato:#f0442b}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -108,7 +108,18 @@ input{width:100%;font:900 18px Nunito,sans-serif;text-align:center;padding:10px;
 <div id="cards" class="screen" hidden><div class="box"><h2 class="out">Las cartas</h2><div id="clist"></div><button id="cback">Volver</button></div></div>
 <div id="end" class="screen" hidden><div class="box"><h2 class="out" id="et"></h2><img id="eimg" alt=""><div class="p"><div class="f" id="es"></div><p id="ep"></p><button class="go1" id="again">Revancha</button><button id="eback">Salir al menú</button></div></div></div>
 <div id="load">Calentando el aceite…</div>
-<script>addEventListener('error',function(e){var l=document.getElementById('load');if(l)l.textContent='No se ha podido cargar el juego. Recarga la página.'},true)</script>
+<script>
+(function () { // si algo impide arrancar, decirlo claramente
+  var l = document.getElementById('load'), done = false;
+  function say(t, x) { if (done || !document.getElementById('load')) return; done = true; l.textContent = ''; var d = document.createElement('div'), p = document.createElement('p'), b = document.createElement('button'); d.style.maxWidth = '560px'; d.appendChild(document.createTextNode(t)); p.style.cssText = 'font:700 17px/1.4 Nunito,system-ui,sans-serif;user-select:text;-webkit-user-select:text'; p.textContent = x; b.textContent = 'Reintentar'; b.onclick = function () { location.reload(); }; d.appendChild(p); d.appendChild(b); l.appendChild(d); }
+  var gl = null; try { gl = document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+  if (!gl) say('Este navegador no puede mostrar el 3D', /iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? 'Hace falta iPadOS 15 o posterior: Ajustes, General, Actualización de software.' : 'En Chrome o Edge: Configuración, Sistema, activa "Usar aceleración gráfica" y reinicia el navegador. O prueba con otro navegador.');
+  else { var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
+  addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') say('No se ha podido descargar el juego', 'La red puede estar bloqueando este archivo: ' + t.src.split('/').pop()); else if (e.message) say('El juego ha fallado al arrancar', 'Detalle: ' + e.message); }, true);
+  setTimeout(function () { if (!done && document.getElementById('load')) l.textContent = 'Está tardando más de lo normal…'; }, 9000);
+  setTimeout(function () { say('El juego no termina de cargar', 'Comprueba la conexión o prueba con otra red.'); }, 30000);
+})();
+</script>
 <script src="mqtt.min.js"></script>
 <script type="module" src="main.js"></script>
 </body></html>
